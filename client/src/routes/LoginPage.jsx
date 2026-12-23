@@ -150,9 +150,9 @@ export function LoginPage() {
               href="https://abdalle-portfolio.netlify.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-primary hover:text-accent underline underline-offset-2 transition-colors"
+              className="font-semibold text-accent hover:underline underline-offset-2 transition-colors"
             >
-              Abdalle
+              Abdalle Hussein
             </a>
           </p>
         </div>

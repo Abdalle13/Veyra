@@ -254,9 +254,9 @@ export function FeedPage() {
                 href="https://abdalle-portfolio.netlify.app"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-primary hover:text-accent underline underline-offset-2 transition-colors"
+                className="font-semibold text-accent hover:underline underline-offset-2 transition-colors"
               >
-                Abdalle
+                Abdalle Hussein
               </a>
             </span>
           </div>
