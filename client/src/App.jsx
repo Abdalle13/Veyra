@@ -57,7 +57,7 @@ function AppLayout() {
   const isMessagesPage = location.pathname.startsWith('/messages');
 
   return (
-    <div className="flex min-h-screen flex-col bg-page text-primary selection:bg-accent-soft selection:text-accent overflow-x-hidden max-w-full">
+    <div className="flex min-h-screen flex-col bg-page text-primary selection:bg-accent-soft selection:text-accent overflow-x-clip max-w-full">
       <Navbar />
       <main
         className={`flex-1 flex flex-col ${
