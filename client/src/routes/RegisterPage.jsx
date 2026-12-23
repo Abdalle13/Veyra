@@ -220,11 +220,24 @@ export function RegisterPage() {
           </Button>
         </form>
 
-        <div className="text-center text-xs text-secondary pt-2 border-t border-border">
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-accent hover:underline focus-visible:outline-accent rounded">
-            Sign in
-          </Link>
+        <div className="text-center text-xs text-secondary pt-2 border-t border-border space-y-2">
+          <p>
+            Already have an account?{' '}
+            <Link to="/login" className="font-semibold text-accent hover:underline focus-visible:outline-accent rounded">
+              Sign in
+            </Link>
+          </p>
+          <p className="text-[11px] text-secondary/80">
+            Built by{' '}
+            <a
+              href="https://abdalle-portfolio.netlify.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary hover:text-accent underline underline-offset-2 transition-colors"
+            >
+              Abdalle
+            </a>
+          </p>
         </div>
       </div>
     </div>

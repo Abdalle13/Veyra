@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { apiClient } from '../lib/api';
 import { useAuth } from '../features/auth/AuthContext';
@@ -10,12 +11,14 @@ import {
   ShieldAlert,
   ShieldCheck,
   CheckCircle,
-  XCircle,
-  EyeOff,
-  UserX,
-  RotateCcw,
-  AlertTriangle,
+  CheckCircle2,
   RefreshCw,
+  ArrowLeft,
+  Search,
+  FileWarning,
+  ClipboardList,
+  Clock,
+  Shield,
 } from 'lucide-react';
 
 export function AdminDashboardPage() {
@@ -25,7 +28,9 @@ export function AdminDashboardPage() {
 
   const [reports, setReports] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
-  const [activeTab, setActiveTab] = useState('reports'); // 'reports' | 'audit' | 'actions'
+  const [activeTab, setActiveTab] = useState('reports'); // 'reports' | 'audit'
+  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'open' | 'resolved' | 'dismissed'
+  const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [actionSuccess, setActionSuccess] = useState(null);
@@ -198,240 +203,383 @@ export function AdminDashboardPage() {
   }
 
   const openReports = reports.filter((r) => r.status === 'open');
+  const resolvedReports = reports.filter((r) => r.status === 'resolved');
+  const dismissedReports = reports.filter((r) => r.status === 'dismissed');
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredReports = reports.filter((report) => {
+    const matchesStatus = statusFilter === 'all' || report.status === statusFilter;
+    if (!matchesStatus) return false;
+    if (!normalizedQuery) return true;
+    const reason = (report.reason || '').toLowerCase();
+    const details = (report.details || '').toLowerCase();
+    const target = (report.target_id || '').toLowerCase();
+    const reporter = (report.reporter?.username || '').toLowerCase();
+    return (
+      reason.includes(normalizedQuery) ||
+      details.includes(normalizedQuery) ||
+      target.includes(normalizedQuery) ||
+      reporter.includes(normalizedQuery)
+    );
+  });
+
+  const filteredAuditLogs = auditLogs.filter((log) => {
+    if (!normalizedQuery) return true;
+    const action = (log.action || '').toLowerCase();
+    const reason = (log.reason || '').toLowerCase();
+    const target = (log.target_id || '').toLowerCase();
+    const targetT = (log.target_type || '').toLowerCase();
+    return (
+      action.includes(normalizedQuery) ||
+      reason.includes(normalizedQuery) ||
+      target.includes(normalizedQuery) ||
+      targetT.includes(normalizedQuery)
+    );
+  });
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
-      {/* Header */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
-        <div>
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-accent" />
-            <h1 className="text-xl font-bold tracking-tight text-primary">
-              Admin Moderation Console
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+      {/* Top Dashboard Bar */}
+      <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5">
+              <Link
+                to="/feed"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-page px-2.5 py-1 text-xs font-medium text-secondary hover:text-primary hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Feed</span>
+              </Link>
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+                <Shield className="w-3 h-3" />
+                Admin
+              </span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary pt-1">
+              Veyra Admin Dashboard
             </h1>
+            <p className="text-xs text-secondary">
+              Monitor user reports, moderate content or accounts, and review platform audit logs.
+            </p>
           </div>
-          <p className="text-xs text-secondary mt-1">
-            Review user reports, enforce trust and safety standards, and inspect audit logs.
-          </p>
-        </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchReports}
-            className="gap-1.5 text-xs"
-            disabled={isLoading}
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </Button>
+          <div className="flex items-center gap-2 self-start sm:self-center">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchReports}
+              className="gap-1.5 text-xs"
+              disabled={isLoading}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </Button>
 
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setActionModalOpen(true)}
-            className="text-xs"
-          >
-            Quick Action
-          </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setActionModalOpen(true)}
+              className="text-xs"
+            >
+              New Moderation Action
+            </Button>
+          </div>
         </div>
       </div>
 
       {/* Messages */}
       {error && (
-        <div className="mb-6 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-xs text-red-600 dark:text-red-400">
+        <div className="mb-5 rounded-xl border border-red-500/20 bg-red-500/10 p-3.5 text-xs text-red-600 dark:text-red-400">
           {error}
         </div>
       )}
       {actionSuccess && (
-        <div className="mb-6 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-xs text-emerald-600 dark:text-emerald-400">
+        <div className="mb-5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3.5 text-xs text-emerald-600 dark:text-emerald-400">
           {actionSuccess}
         </div>
       )}
 
-      {/* Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <p className="text-xs font-medium text-secondary">Open Reports</p>
-          <p className="text-2xl font-bold text-primary mt-1">{openReports.length}</p>
+      {/* KPI Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div className="rounded-2xl border border-border bg-surface p-4 flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium text-secondary">Open Reports</p>
+            <p className="text-2xl font-bold text-primary mt-1">{openReports.length}</p>
+            <p className="text-[11px] text-secondary mt-1">Needs review</p>
+          </div>
+          <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <Clock className="w-4 h-4" />
+          </div>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <p className="text-xs font-medium text-secondary">Resolved Reports</p>
-          <p className="text-2xl font-bold text-accent mt-1">
-            {reports.filter((r) => r.status === 'resolved').length}
-          </p>
+
+        <div className="rounded-2xl border border-border bg-surface p-4 flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium text-secondary">Resolved Cases</p>
+            <p className="text-2xl font-bold text-primary mt-1">{resolvedReports.length}</p>
+            <p className="text-[11px] text-secondary mt-1">{dismissedReports.length} dismissed</p>
+          </div>
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-4 h-4" />
+          </div>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <p className="text-xs font-medium text-secondary">Audit Trail Records</p>
-          <p className="text-2xl font-bold text-primary mt-1">{auditLogs.length}</p>
+
+        <div className="rounded-2xl border border-border bg-surface p-4 flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium text-secondary">Total Reports</p>
+            <p className="text-2xl font-bold text-primary mt-1">{reports.length}</p>
+            <p className="text-[11px] text-secondary mt-1">All time queue</p>
+          </div>
+          <div className="w-9 h-9 rounded-xl bg-accent/10 text-accent flex items-center justify-center shrink-0">
+            <FileWarning className="w-4 h-4" />
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-surface p-4 flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium text-secondary">Audit Actions</p>
+            <p className="text-2xl font-bold text-primary mt-1">{auditLogs.length}</p>
+            <p className="text-[11px] text-secondary mt-1">Logged operations</p>
+          </div>
+          <div className="w-9 h-9 rounded-xl bg-neutral-500/10 text-primary flex items-center justify-center shrink-0">
+            <ClipboardList className="w-4 h-4" />
+          </div>
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="border-b border-border mb-6">
-        <nav className="flex gap-6" aria-label="Moderation sections">
-          <button
-            type="button"
-            onClick={() => setActiveTab('reports')}
-            className={`pb-3 text-xs font-semibold border-b-2 transition-colors ${
-              activeTab === 'reports'
-                ? 'border-accent text-accent'
-                : 'border-transparent text-secondary hover:text-primary'
-            }`}
-          >
-            Reports Queue ({openReports.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('audit')}
-            className={`pb-3 text-xs font-semibold border-b-2 transition-colors ${
-              activeTab === 'audit'
-                ? 'border-accent text-accent'
-                : 'border-transparent text-secondary hover:text-primary'
-            }`}
-          >
-            Audit Trail ({auditLogs.length})
-          </button>
-        </nav>
-      </div>
+      {/* Main Dashboard Workspace */}
+      <div className="rounded-2xl border border-border bg-surface overflow-hidden">
+        {/* Tabs + Search Bar */}
+        <div className="border-b border-border px-4 sm:px-5 pt-3 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <nav className="flex items-center gap-2" aria-label="Moderation sections">
+            <button
+              type="button"
+              onClick={() => setActiveTab('reports')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === 'reports'
+                  ? 'bg-accent text-white'
+                  : 'text-secondary hover:text-primary hover:bg-page'
+              }`}
+            >
+              Reports Queue ({openReports.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('audit')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === 'audit'
+                  ? 'bg-accent text-white'
+                  : 'text-secondary hover:text-primary hover:bg-page'
+              }`}
+            >
+              Audit Trail ({auditLogs.length})
+            </button>
+          </nav>
 
-      {/* Tab Panels */}
-      {activeTab === 'reports' ? (
-        <div className="space-y-3">
-          {reports.length === 0 ? (
-            <EmptyState
-              icon={CheckCircle}
-              title="Reports queue clear"
-              description="No user reports currently pending moderation review."
+          <div className="relative w-full md:w-72">
+            <Search className="w-3.5 h-3.5 text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                activeTab === 'reports'
+                  ? 'Search reason, target ID, @user...'
+                  : 'Search action, target ID, reason...'
+              }
+              className="w-full rounded-lg border border-border bg-page pl-8 pr-3 py-1.5 text-xs text-primary placeholder:text-secondary focus:border-accent focus:outline-none"
             />
-          ) : (
-            reports.map((report) => {
-              const isResolved = report.status === 'resolved';
-              const isDismissed = report.status === 'dismissed';
+          </div>
+        </div>
 
-              return (
-                <div
-                  key={report.id}
-                  className="rounded-xl border border-border bg-surface p-4 space-y-3 text-xs"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-primary capitalize">
-                          {report.target_type} Report
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                            report.status === 'open'
-                              ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                              : isResolved
-                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                              : 'bg-page text-secondary'
-                          }`}
-                        >
-                          {report.status}
+        {/* Status Filter Pills for Reports */}
+        {activeTab === 'reports' && (
+          <div className="border-b border-border bg-page/50 px-4 sm:px-5 py-2.5 flex flex-wrap items-center gap-2">
+            {[
+              { id: 'all', label: `All (${reports.length})` },
+              { id: 'open', label: `Open (${openReports.length})` },
+              { id: 'resolved', label: `Resolved (${resolvedReports.length})` },
+              { id: 'dismissed', label: `Dismissed (${dismissedReports.length})` },
+            ].map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setStatusFilter(pill.id)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
+                  statusFilter === pill.id
+                    ? 'border-accent bg-accent/10 text-accent'
+                    : 'border-border bg-surface text-secondary hover:text-primary'
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Content Area */}
+        <div className="p-4 sm:p-5">
+          {isLoading && reports.length === 0 && auditLogs.length === 0 ? (
+            <div className="space-y-3">
+              <Skeleton className="h-24 w-full rounded-xl" />
+              <Skeleton className="h-24 w-full rounded-xl" />
+            </div>
+          ) : activeTab === 'reports' ? (
+            <div className="space-y-3">
+              {filteredReports.length === 0 ? (
+                <EmptyState
+                  icon={CheckCircle}
+                  title={reports.length === 0 ? 'Reports queue clear' : 'No matching reports'}
+                  description={
+                    reports.length === 0
+                      ? 'No user reports currently pending moderation review.'
+                      : 'Try clearing your search or selecting a different status filter.'
+                  }
+                />
+              ) : (
+                filteredReports.map((report) => {
+                  const isResolved = report.status === 'resolved';
+
+                  return (
+                    <div
+                      key={report.id}
+                      className="rounded-xl border border-border bg-page/40 p-4 space-y-3 text-xs hover:border-border/80 transition-colors"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center rounded-md bg-surface border border-border px-2 py-0.5 text-[11px] font-semibold text-primary capitalize">
+                              {report.target_type}
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                                report.status === 'open'
+                                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                                  : isResolved
+                                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                  : 'bg-surface text-secondary border border-border'
+                              }`}
+                            >
+                              {report.status}
+                            </span>
+                            <span className="text-[11px] text-secondary">
+                              {new Date(report.created_at).toLocaleString()}
+                            </span>
+                          </div>
+                          <p className="text-secondary text-[11px]">
+                            Target ID:{' '}
+                            <code className="font-mono text-primary bg-surface px-1.5 py-0.5 rounded border border-border/60">
+                              {report.target_id}
+                            </code>
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                          {report.status === 'open' && (
+                            <>
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                className="text-xs h-7 px-2.5"
+                                onClick={() => {
+                                  setActionType(
+                                    report.target_type === 'user' ? 'suspend_user' : 'hide_post'
+                                  );
+                                  setTargetType(report.target_type);
+                                  setTargetId(report.target_id);
+                                  setActionReason(`Violation: ${report.reason}`);
+                                  setActionModalOpen(true);
+                                }}
+                              >
+                                Take Action
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-xs h-7 px-2.5"
+                                onClick={() => handleUpdateReportStatus(report.id, 'resolved')}
+                              >
+                                Resolve
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-xs h-7 px-2.5 text-secondary"
+                                onClick={() => handleUpdateReportStatus(report.id, 'dismissed')}
+                              >
+                                Dismiss
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="rounded-lg bg-surface p-3 border border-border/70">
+                        <p className="font-semibold text-primary">Reason: {report.reason}</p>
+                        {report.details && (
+                          <p className="text-secondary mt-1 whitespace-pre-wrap leading-relaxed">
+                            {report.details}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between text-[11px] text-secondary">
+                        <span>
+                          Reported by:{' '}
+                          <span className="font-medium text-primary">
+                            @{report.reporter?.username || 'member'}
+                          </span>
                         </span>
                       </div>
-                      <p className="text-secondary text-[11px] mt-0.5">
-                        Target ID: <code className="font-mono">{report.target_id}</code>
-                      </p>
                     </div>
-
-                    <div className="flex items-center gap-1.5">
-                      {report.status === 'open' && (
-                        <>
-                          <Button
-                            variant="primary"
-                            size="sm"
-                            className="text-xs h-7 px-2.5"
-                            onClick={() => {
-                              setActionType(
-                                report.target_type === 'user' ? 'suspend_user' : 'hide_post'
-                              );
-                              setTargetType(report.target_type);
-                              setTargetId(report.target_id);
-                              setActionReason(`Violation: ${report.reason}`);
-                              setActionModalOpen(true);
-                            }}
-                          >
-                            Take Action
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-xs h-7 px-2.5"
-                            onClick={() => handleUpdateReportStatus(report.id, 'resolved')}
-                          >
-                            Resolve
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-xs h-7 px-2.5 text-secondary"
-                            onClick={() => handleUpdateReportStatus(report.id, 'dismissed')}
-                          >
-                            Dismiss
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="rounded-lg bg-page p-3 border border-border/60">
-                    <p className="font-medium text-primary">Reason: {report.reason}</p>
-                    {report.details && (
-                      <p className="text-secondary mt-1 whitespace-pre-wrap">{report.details}</p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] text-secondary">
-                    <span>
-                      Reported by: @{report.reporter?.username || 'member'}
-                    </span>
-                    <span>{new Date(report.created_at).toLocaleString()}</span>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      ) : (
-        /* Audit Trail */
-        <div className="space-y-3">
-          {auditLogs.length === 0 ? (
-            <EmptyState
-              icon={ShieldCheck}
-              title="No audit actions recorded"
-              description="All moderation actions executed by administrators will be tracked here."
-            />
+                  );
+                })
+              )}
+            </div>
           ) : (
-            auditLogs.map((log) => (
-              <div
-                key={log.id}
-                className="rounded-xl border border-border bg-surface p-3.5 flex items-center justify-between gap-4 text-xs"
-              >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-primary font-mono">{log.action}</span>
-                    <span className="text-secondary">&middot;</span>
-                    <span className="text-secondary capitalize">{log.target_type}</span>
-                  </div>
-                  <p className="text-secondary text-[11px] mt-0.5">
-                    Target: <code className="font-mono">{log.target_id}</code>
-                  </p>
-                  <p className="text-primary text-xs mt-1">Reason: {log.reason}</p>
-                </div>
+            /* Audit Trail */
+            <div className="space-y-2.5">
+              {filteredAuditLogs.length === 0 ? (
+                <EmptyState
+                  icon={ShieldCheck}
+                  title={auditLogs.length === 0 ? 'No audit actions recorded' : 'No matching audit logs'}
+                  description={
+                    auditLogs.length === 0
+                      ? 'All moderation actions executed by administrators will be tracked here.'
+                      : 'Try adjusting your search query.'
+                  }
+                />
+              ) : (
+                filteredAuditLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="rounded-xl border border-border bg-page/40 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-md bg-surface border border-border px-2 py-0.5 font-semibold text-primary font-mono text-[11px]">
+                          {log.action}
+                        </span>
+                        <span className="text-secondary capitalize text-[11px]">
+                          {log.target_type}
+                        </span>
+                        <span className="text-secondary">&middot;</span>
+                        <code className="font-mono text-[11px] text-secondary">{log.target_id}</code>
+                      </div>
+                      <p className="text-primary text-xs">Reason: {log.reason}</p>
+                    </div>
 
-                <div className="text-right text-[11px] text-secondary shrink-0">
-                  <p>{new Date(log.created_at).toLocaleDateString()}</p>
-                  <p>{new Date(log.created_at).toLocaleTimeString()}</p>
-                </div>
-              </div>
-            ))
+                    <div className="sm:text-right text-[11px] text-secondary shrink-0">
+                      <p>{new Date(log.created_at).toLocaleDateString()}</p>
+                      <p>{new Date(log.created_at).toLocaleTimeString()}</p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           )}
         </div>
-      )}
+      </div>
 
       {/* Quick Action Modal */}
       <Dialog

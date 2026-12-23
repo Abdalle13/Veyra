@@ -241,12 +241,24 @@ export function FeedPage() {
             </div>
           </div>
 
-          <div className="px-2 text-[11px] text-secondary flex items-center gap-3">
+          <div className="px-2 text-[11px] text-secondary flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <Link to="/terms" className="hover:text-primary transition-colors">Terms</Link>
             <span>·</span>
             <Link to="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
             <span>·</span>
             <span>Veyra © {new Date().getFullYear()}</span>
+            <span>·</span>
+            <span>
+              Built by{' '}
+              <a
+                href="https://abdalle-portfolio.netlify.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary hover:text-accent underline underline-offset-2 transition-colors"
+              >
+                Abdalle
+              </a>
+            </span>
           </div>
         </aside>
       </div>
