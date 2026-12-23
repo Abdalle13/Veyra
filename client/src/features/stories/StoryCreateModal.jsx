@@ -105,7 +105,7 @@ export function StoryCreateModal({ isOpen, onClose, onStoryCreated }) {
               <img
                 src={previewUrl}
                 alt="Story preview"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain bg-zinc-950"
               />
             ) : (
               <div className="flex flex-col items-center gap-2 text-secondary p-6 text-center">

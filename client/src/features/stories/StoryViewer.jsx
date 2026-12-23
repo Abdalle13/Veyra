@@ -124,21 +124,22 @@ export function StoryViewer({ groups, startGroupIndex = 0, startStoryIndex = 0, 
   return (
     <div className="fixed inset-0 z-[100] bg-black flex items-center justify-center">
       {/* Story container - portrait aspect ratio, centered */}
-      <div className="relative w-full h-full sm:w-auto sm:h-full sm:max-h-screen sm:aspect-[9/16] overflow-hidden">
-        {/* Background image */}
+      <div className="relative w-full h-full sm:w-auto sm:h-full sm:max-h-screen sm:aspect-[9/16] bg-zinc-950 overflow-hidden">
+        {/* Background image - object-contain fits every image shape cleanly without zooming/cropping */}
         <img
           key={currentStory.id}
           src={currentStory.image_url}
           alt="Story"
           onLoad={() => setImageLoaded(true)}
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-contain"
         />
 
-        {/* Gradient overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60 pointer-events-none" />
+        {/* Subtle top/bottom readability scrims */}
+        <div className="absolute inset-x-0 top-0 h-28 bg-black/45 pointer-events-none z-10" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-black/45 pointer-events-none z-10" />
 
         {/* Progress bars - one per story in current group */}
-        <div className="absolute top-0 left-0 right-0 flex gap-1 p-3 pt-safe">
+        <div className="absolute top-0 left-0 right-0 z-20 flex gap-1 p-3 pt-safe pointer-events-none">
           {currentGroup.stories.map((s, idx) => (
             <div
               key={s.id}
@@ -160,7 +161,7 @@ export function StoryViewer({ groups, startGroupIndex = 0, startStoryIndex = 0, 
         </div>
 
         {/* Top bar: avatar + name + time + close */}
-        <div className="absolute top-6 left-0 right-0 flex items-center gap-2.5 px-3">
+        <div className="absolute top-6 left-0 right-0 z-30 flex items-center gap-2.5 px-3">
           <Avatar
             src={currentGroup.user.avatar_url}
             name={currentGroup.user.display_name || currentGroup.user.username}
@@ -186,8 +187,12 @@ export function StoryViewer({ groups, startGroupIndex = 0, startStoryIndex = 0, 
           {/* Delete button (only own stories) */}
           {isOwnStory && (
             <button
-              onClick={handleDelete}
-              className="p-1.5 rounded-full bg-black/30 text-white/80 hover:text-red-400 transition-colors"
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDelete();
+              }}
+              className="p-1.5 rounded-full bg-black/40 text-white/90 hover:text-red-400 transition-colors cursor-pointer"
               aria-label="Delete story"
             >
               <Trash2 className="w-4 h-4" />
@@ -195,8 +200,12 @@ export function StoryViewer({ groups, startGroupIndex = 0, startStoryIndex = 0, 
           )}
 
           <button
-            onClick={onClose}
-            className="p-1.5 rounded-full bg-black/30 text-white/80 hover:text-white transition-colors"
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
+            className="p-1.5 rounded-full bg-black/40 text-white/90 hover:text-white transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -213,7 +222,7 @@ export function StoryViewer({ groups, startGroupIndex = 0, startStoryIndex = 0, 
         )}
 
         {/* Tap zones: left = prev, right = next, hold = pause */}
-        <div className="absolute inset-0 flex">
+        <div className="absolute inset-0 z-10 flex">
           <button
             className="flex-1 h-full flex items-center pl-2 opacity-0 focus:opacity-0"
             onClick={goPrev}
