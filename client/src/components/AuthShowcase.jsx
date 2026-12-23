@@ -4,77 +4,73 @@ import { Wordmark } from './Wordmark';
 
 /**
  * AuthShowcase
- * Clean visual left-side showcase panel for Login and Register pages.
+ * Full-height left-half brand panel for edge-to-edge split-screen Login and Register pages.
  */
 export function AuthShowcase({ mode = 'login' }) {
   const isRegister = mode === 'register';
 
   return (
-    <div className="hidden md:flex flex-col justify-between rounded-3xl bg-[#0F241B] p-8 lg:p-10 text-white relative overflow-hidden border border-white/10 shadow-2xl">
-      {/* Subtle ambient glow */}
-      <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-400/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-teal-300/10 blur-3xl" />
+    <div className="hidden lg:flex flex-col justify-between min-h-screen bg-[#0D2118] px-12 xl:px-16 py-12 text-white relative overflow-hidden">
+      {/* Atmospheric background photo with deep emerald/dark overlay */}
+      <img
+        src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1400&q=80"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0B1E16]/95 via-[#102A1F]/88 to-[#07130E]/95" />
+      <div className="pointer-events-none absolute -top-28 -right-28 w-96 h-96 rounded-full bg-emerald-400/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 -left-28 w-80 h-80 rounded-full bg-teal-300/10 blur-3xl" />
 
       {/* Top Brand */}
       <div className="relative z-10 flex items-center justify-between">
         <Link to="/" className="inline-flex items-center focus-visible:outline-white rounded">
           <Wordmark size="lg" className="text-white" />
         </Link>
-        <span className="text-[11px] font-medium tracking-wide uppercase text-emerald-200/80">
+        <span className="text-[11px] font-medium tracking-[0.2em] uppercase text-emerald-200/75">
           Social &middot; Stories
         </span>
       </div>
 
-      {/* Editorial Photo Collage */}
-      <div className="relative z-10 my-7 space-y-5">
-        <div className="grid grid-cols-12 gap-3">
-          <div className="col-span-7 relative rounded-2xl overflow-hidden aspect-[4/5] border border-white/10 shadow-lg">
-            <img
-              src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80"
-              alt="Minimal architecture sunlight"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-3">
-              <p className="text-[11px] font-semibold text-white">Layla Hassan</p>
-              <p className="text-[10px] text-white/75">@layla_studio</p>
-            </div>
-          </div>
+      {/* Editorial Copy */}
+      <div className="relative z-10 max-w-lg space-y-6 my-auto py-12">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
+          {isRegister ? 'Join the community' : 'Welcome to Veyra'}
+        </p>
 
-          <div className="col-span-5 flex flex-col gap-3">
-            <div className="relative rounded-2xl overflow-hidden flex-1 border border-white/10 shadow-lg">
-              <img
-                src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=500&q=80"
-                alt="Morning coffee moment"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="relative rounded-2xl overflow-hidden flex-1 border border-white/10 shadow-lg">
-              <img
-                src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=500&q=80"
-                alt="Coastal ocean waves"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
+        <h2 className="text-4xl xl:text-5xl font-serif font-semibold tracking-tight leading-[1.15] text-white">
+          {isRegister
+            ? 'Share your perspective with a thoughtful community.'
+            : 'Real moments, shared with the people who matter.'}
+        </h2>
 
-        <div className="space-y-1.5">
-          <h2 className="text-2xl lg:text-3xl font-serif font-semibold tracking-tight leading-snug">
-            {isRegister
-              ? 'Share your world in calm, crisp detail.'
-              : 'Real moments, shared with the people who matter.'}
-          </h2>
-          <p className="text-xs lg:text-sm text-emerald-100/75 leading-relaxed">
-            {isRegister
-              ? 'Post photography, share 24-hour stories, and connect in real time.'
-              : 'Follow creators, view 24-hour stories, and stay in touch.'}
-          </p>
+        <p className="text-base text-emerald-100/80 leading-relaxed max-w-md">
+          {isRegister
+            ? 'Create your profile in seconds, share crisp photography and 24-hour stories, and connect in real time.'
+            : 'Catch up with creators you follow, explore curated visual feeds, and share what inspires you today.'}
+        </p>
+
+        <div className="pt-4 flex items-center gap-6 text-xs text-emerald-100/70">
+          <div>
+            <p className="text-lg font-semibold text-white">24h</p>
+            <p>Disappearing stories</p>
+          </div>
+          <div className="h-8 w-px bg-white/15" />
+          <div>
+            <p className="text-lg font-semibold text-white">Direct</p>
+            <p>Real-time messaging</p>
+          </div>
+          <div className="h-8 w-px bg-white/15" />
+          <div>
+            <p className="text-lg font-semibold text-white">Curated</p>
+            <p>Visual community</p>
+          </div>
         </div>
       </div>
 
       {/* Bottom Credit */}
-      <div className="relative z-10 flex items-center justify-between text-[11px] text-emerald-100/60 border-t border-white/10 pt-4">
-        <span>Veyra Community</span>
+      <div className="relative z-10 flex items-center justify-between text-xs text-emerald-100/60 border-t border-white/10 pt-6">
+        <span>&copy; {new Date().getFullYear()} Veyra</span>
         <span>
           Built by{' '}
           <a
