@@ -61,11 +61,13 @@ function AppLayout() {
       <Navbar />
       <main
         className={`flex-1 flex flex-col ${
+          user ? 'lg:pl-64 ' : ''
+        }${
           isAuthPage
             ? ''
             : isMessagesPage
-            ? 'pb-16 sm:pb-20'
-            : 'pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24'
+            ? 'pb-16 sm:pb-20 lg:pb-0'
+            : 'pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24 lg:pb-8'
         }`}
       >
         <ErrorBoundary>

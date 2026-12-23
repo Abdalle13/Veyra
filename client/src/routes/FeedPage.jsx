@@ -61,8 +61,13 @@ export function FeedPage() {
       )}
 
       {/* Top Header Bar */}
-      <div className="flex items-center justify-between mb-6 px-1">
-        <Wordmark size="md" />
+      <div className="flex items-center justify-between mb-5 px-1">
+        <div className="lg:hidden">
+          <Wordmark size="md" />
+        </div>
+        <h1 className="hidden lg:block text-lg font-semibold text-primary tracking-tight">
+          Home Feed
+        </h1>
         <div className="flex items-center gap-1 sm:gap-2">
           <Link
             to="/notifications"
