@@ -543,14 +543,17 @@ export function ProfilePage() {
                 <PostCard
                   key={post.id}
                   post={{ ...post, profiles: profile }}
-                  onPostDeleted={(deletedId) => {
+                  onPostDeleted={async (deletedId) => {
+                    await deletePost(deletedId);
                     setUserPosts((prev) => prev.filter((p) => p.id !== deletedId));
                     showToast('Post deleted successfully', 'success');
                   }}
-                  onPostUpdated={(postId, updates) => {
+                  onPostUpdated={async (postId, updates) => {
+                    const updated = await updatePost(postId, updates);
                     setUserPosts((prev) =>
-                      prev.map((p) => (p.id === postId ? { ...p, ...updates } : p))
+                      prev.map((p) => (p.id === postId ? { ...p, ...updated } : p))
                     );
+                    showToast('Post updated successfully', 'success');
                   }}
                 />
               ))}

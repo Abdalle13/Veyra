@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { useAuth } from '../features/auth/AuthContext';
 import { PostCard } from '../features/posts/PostCard';
+import { usePosts } from '../features/posts/usePosts';
 import { EmptyState } from '../components/EmptyState';
 import { Skeleton } from '../components/Skeleton';
 import { Bookmark } from 'lucide-react';
@@ -10,6 +11,7 @@ import { Button } from '../components/Button';
 
 export function SavedPostsPage() {
   const { user } = useAuth();
+  const { deletePost } = usePosts();
   const [savedPosts, setSavedPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -58,7 +60,8 @@ export function SavedPostsPage() {
     fetchSavedPosts();
   }, [fetchSavedPosts]);
 
-  const handlePostDeleted = (deletedId) => {
+  const handlePostDeleted = async (deletedId) => {
+    await deletePost(deletedId);
     setSavedPosts((prev) => prev.filter((p) => p.id !== deletedId));
   };
 

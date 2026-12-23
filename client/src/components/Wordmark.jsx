@@ -29,13 +29,7 @@ export function Wordmark({ size = 'md', className = '', showMonogram = true }) {
           aria-hidden="true"
           className="shrink-0 transition-transform duration-200 hover:scale-105"
         >
-          <defs>
-            <linearGradient id="veyra-mark-bg" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#1F4D3A" />
-              <stop offset="100%" stopColor="#2F7357" />
-            </linearGradient>
-          </defs>
-          <rect width="36" height="36" rx="10" fill="url(#veyra-mark-bg)" />
+          <rect width="36" height="36" rx="10" fill="#1F4D3A" />
           {/* Left geometric ribbon */}
           <path
             d="M9.5 10.5L16.2 25.5H19.4L12.7 10.5H9.5Z"

@@ -10,17 +10,15 @@ export function AuthShowcase({ mode = 'login' }) {
   const isRegister = mode === 'register';
 
   return (
-    <div className="hidden lg:flex flex-col justify-between min-h-screen bg-[#0D2118] px-12 xl:px-16 py-12 text-white relative overflow-hidden">
-      {/* Atmospheric background photo with deep emerald/dark overlay */}
+    <div className="hidden lg:flex flex-col justify-between min-h-screen bg-[#10261C] px-12 xl:px-16 py-12 text-white relative overflow-hidden">
+      {/* Subtle monochrome photo backdrop with clean solid overlay (no gradients) */}
       <img
         src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1400&q=80"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity"
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-15"
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0B1E16]/95 via-[#102A1F]/88 to-[#07130E]/95" />
-      <div className="pointer-events-none absolute -top-28 -right-28 w-96 h-96 rounded-full bg-emerald-400/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-28 -left-28 w-80 h-80 rounded-full bg-teal-300/10 blur-3xl" />
+      <div className="pointer-events-none absolute inset-0 bg-[#0F241B]/85" />
 
       {/* Top Brand */}
       <div className="relative z-10 flex items-center justify-between">

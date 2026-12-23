@@ -164,7 +164,15 @@ export function usePosts() {
           .eq('id', postId)
           .eq('author_id', user.id);
 
-        if (deleteErr) throw deleteErr;
+        if (deleteErr) {
+          // Fallback to hard delete if soft-delete update policy blocks status change
+          const { error: hardDeleteErr } = await supabase
+            .from('posts')
+            .delete()
+            .eq('id', postId)
+            .eq('author_id', user.id);
+          if (hardDeleteErr) throw hardDeleteErr;
+        }
 
         // Remove ImageKit assets. Failures are logged but do not block the
         // soft-delete which already hides the post from all users.

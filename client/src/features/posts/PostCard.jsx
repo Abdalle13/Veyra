@@ -51,6 +51,7 @@ export function PostCard({ post, onPostDeleted, onPostUpdated, initialShowCommen
   const [activeMediaUrl, setActiveMediaUrl] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
@@ -71,6 +72,7 @@ export function PostCard({ post, onPostDeleted, onPostUpdated, initialShowCommen
 
   const handleConfirmDelete = async () => {
     setIsDeleting(true);
+    setDeleteError(null);
     try {
       if (onPostDeleted) {
         await onPostDeleted(post.id);
@@ -78,6 +80,7 @@ export function PostCard({ post, onPostDeleted, onPostUpdated, initialShowCommen
       setIsDeleteModalOpen(false);
     } catch (err) {
       console.error('Delete error:', err);
+      setDeleteError(err?.message || 'Failed to delete post. Please try again.');
     } finally {
       setIsDeleting(false);
     }
@@ -331,11 +334,21 @@ export function PostCard({ post, onPostDeleted, onPostUpdated, initialShowCommen
       {/* Delete Confirmation Modal */}
       <Dialog
         isOpen={isDeleteModalOpen}
-        onClose={() => !isDeleting && setIsDeleteModalOpen(false)}
+        onClose={() => {
+          if (!isDeleting) {
+            setDeleteError(null);
+            setIsDeleteModalOpen(false);
+          }
+        }}
         title="Delete post?"
         description="This action cannot be undone. This post will be permanently removed from your profile and feed."
         maxWidth="max-w-sm"
       >
+        {deleteError && (
+          <p className="mt-3 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400">
+            {deleteError}
+          </p>
+        )}
         <div className="flex items-center justify-end gap-3 mt-6">
           <Button
             type="button"
