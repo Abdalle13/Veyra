@@ -9,13 +9,13 @@ export function Wordmark({ size = 'md', className = '', showMonogram = true }) {
   };
 
   const markSizes = {
-    sm: 20,
-    md: 24,
-    lg: 28,
-    xl: 36,
+    sm: 24,
+    md: 28,
+    lg: 34,
+    xl: 42,
   };
 
-  const currentMarkSize = markSizes[size] || 24;
+  const currentMarkSize = markSizes[size] || 28;
 
   return (
     <div className={`inline-flex items-center gap-2.5 font-semibold tracking-tight text-primary select-none ${className}`}>
@@ -23,26 +23,37 @@ export function Wordmark({ size = 'md', className = '', showMonogram = true }) {
         <svg
           width={currentMarkSize}
           height={currentMarkSize}
-          viewBox="0 0 32 32"
+          viewBox="0 0 36 36"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
-          className="shrink-0 transition-transform duration-150 hover:scale-105"
+          className="shrink-0 transition-transform duration-200 hover:scale-105"
         >
-          <rect width="32" height="32" rx="7" fill="currentColor" className="text-accent" />
+          <defs>
+            <linearGradient id="veyra-mark-bg" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#1F4D3A" />
+              <stop offset="100%" stopColor="#2F7357" />
+            </linearGradient>
+          </defs>
+          <rect width="36" height="36" rx="10" fill="url(#veyra-mark-bg)" />
+          {/* Left geometric ribbon */}
           <path
-            d="M9 10L16 23L23 10"
-            stroke="#F8F8F5"
-            strokeWidth="2.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            d="M9.5 10.5L16.2 25.5H19.4L12.7 10.5H9.5Z"
+            fill="#F8F8F5"
           />
+          {/* Right angled lens wing */}
+          <path
+            d="M26.5 10.5L19.8 25.5H16.6L23.3 10.5H26.5Z"
+            fill="#A7F3D0"
+            fillOpacity="0.92"
+          />
+          {/* Subtle apex accent dot */}
+          <circle cx="18" cy="11.5" r="2" fill="#F8F8F5" />
         </svg>
       )}
-      <span className={`font-serif tracking-tight ${sizeClasses[size] || 'text-xl'}`}>
+      <span className={`font-serif font-semibold tracking-tight ${sizeClasses[size] || 'text-xl'}`}>
         Veyra
       </span>
     </div>
   );
 }
-

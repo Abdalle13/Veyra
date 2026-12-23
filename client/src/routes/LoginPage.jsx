@@ -39,13 +39,13 @@ export function LoginPage() {
 
   return (
     <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10 w-full my-auto">
-      <div className="w-full max-w-md lg:max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+      <div className="w-full max-w-md md:max-w-4xl lg:max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
         <AuthShowcase mode="login" />
 
         <div className="w-full flex flex-col justify-center bg-surface p-7 sm:p-10 rounded-3xl border border-border shadow-xl space-y-6">
           {/* Brand & Heading */}
-          <div className="text-center lg:text-left space-y-2">
-            <Link to="/" className="inline-block lg:hidden focus-visible:outline-accent rounded mb-1">
+          <div className="text-center md:text-left space-y-2">
+            <Link to="/" className="inline-block md:hidden focus-visible:outline-accent rounded mb-1">
               <Wordmark size="lg" />
             </Link>
             <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-primary tracking-tight">
