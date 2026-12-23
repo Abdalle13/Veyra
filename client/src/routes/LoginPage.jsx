@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { Wordmark } from '../components/Wordmark';
+import { AuthShowcase } from '../components/AuthShowcase';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { Toast } from '../components/Toast';
@@ -37,18 +38,23 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center p-4 sm:p-6 w-full my-auto">
-      <div className="w-full max-w-md sm:max-w-[460px] space-y-6 bg-surface p-7 sm:p-10 rounded-3xl border border-border shadow-xl">
-        {/* Brand & Heading */}
-        <div className="text-center space-y-2.5">
-          <Link to="/" className="inline-block focus-visible:outline-accent rounded">
-            <Wordmark size="lg" />
-          </Link>
-          <h1 className="text-2xl font-serif font-semibold text-primary">Welcome back</h1>
-          <p className="text-xs text-secondary max-w-xs mx-auto">
-            Sign in with your email or username to continue.
-          </p>
-        </div>
+    <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10 w-full my-auto">
+      <div className="w-full max-w-md lg:max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+        <AuthShowcase mode="login" />
+
+        <div className="w-full flex flex-col justify-center bg-surface p-7 sm:p-10 rounded-3xl border border-border shadow-xl space-y-6">
+          {/* Brand & Heading */}
+          <div className="text-center lg:text-left space-y-2">
+            <Link to="/" className="inline-block lg:hidden focus-visible:outline-accent rounded mb-1">
+              <Wordmark size="lg" />
+            </Link>
+            <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-primary tracking-tight">
+              Welcome back
+            </h1>
+            <p className="text-xs sm:text-sm text-secondary">
+              Sign in with your email or username to continue to your feed.
+            </p>
+          </div>
 
         {!isConfigured && (
           <Toast
@@ -155,6 +161,7 @@ export function LoginPage() {
               Abdalle Hussein
             </a>
           </p>
+        </div>
         </div>
       </div>
     </div>

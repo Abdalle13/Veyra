@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { Wordmark } from '../components/Wordmark';
+import { AuthShowcase } from '../components/AuthShowcase';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { Toast } from '../components/Toast';
@@ -20,6 +22,7 @@ export function RegisterPage() {
   });
 
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successNotice, setSuccessNotice] = useState('');
 
@@ -98,17 +101,22 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center p-4 sm:p-6 w-full my-auto">
-      <div className="w-full max-w-lg space-y-6 bg-surface p-7 sm:p-10 rounded-3xl border border-border shadow-xl">
-        <div className="text-center space-y-2">
-          <Link to="/" className="inline-block focus-visible:outline-accent rounded">
-            <Wordmark size="lg" />
-          </Link>
-          <h1 className="text-xl font-serif text-primary">Create your account</h1>
-          <p className="text-xs text-secondary">
-            Join Veyra to share moments and connect with creators.
-          </p>
-        </div>
+    <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10 w-full my-auto">
+      <div className="w-full max-w-lg lg:max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+        <AuthShowcase mode="register" />
+
+        <div className="w-full flex flex-col justify-center bg-surface p-7 sm:p-10 rounded-3xl border border-border shadow-xl space-y-5">
+          <div className="text-center lg:text-left space-y-1.5">
+            <Link to="/" className="inline-block lg:hidden focus-visible:outline-accent rounded mb-1">
+              <Wordmark size="lg" />
+            </Link>
+            <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-primary tracking-tight">
+              Create your account
+            </h1>
+            <p className="text-xs sm:text-sm text-secondary">
+              Join Veyra to share moments and connect with creators.
+            </p>
+          </div>
 
         {!isConfigured && (
           <Toast
@@ -166,28 +174,50 @@ export function RegisterPage() {
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input
-              label="Password"
-              name="password"
-              type="password"
-              required
-              autoComplete="new-password"
-              placeholder="••••••••"
-              hint="Min 8 characters"
-              value={formData.password}
-              onChange={handleChange}
-            />
+            <div className="space-y-1 text-left">
+              <label htmlFor="register-password" className="text-xs font-semibold uppercase tracking-wider text-secondary">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="register-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="new-password"
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className="w-full rounded-xl border border-border bg-page px-3.5 py-2.5 pr-10 text-sm text-primary placeholder:text-secondary/50 transition-colors focus:border-accent focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-secondary hover:text-primary"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <p className="text-[11px] text-secondary">Min 8 characters</p>
+            </div>
 
-            <Input
-              label="Confirm Password"
-              name="confirmPassword"
-              type="password"
-              required
-              autoComplete="new-password"
-              placeholder="••••••••"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-            />
+            <div className="space-y-1 text-left">
+              <label htmlFor="register-confirm-password" className="text-xs font-semibold uppercase tracking-wider text-secondary">
+                Confirm Password
+              </label>
+              <input
+                id="register-confirm-password"
+                name="confirmPassword"
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="new-password"
+                placeholder="••••••••"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-border bg-page px-3.5 py-2.5 text-sm text-primary placeholder:text-secondary/50 transition-colors focus:border-accent focus:outline-none"
+              />
+            </div>
           </div>
 
           <div className="pt-1">
@@ -214,13 +244,13 @@ export function RegisterPage() {
             variant="primary"
             size="md"
             isLoading={isLoading}
-            className="w-full justify-center"
+            className="w-full h-11 justify-center rounded-xl text-sm font-semibold shadow-sm"
           >
             Create account
           </Button>
         </form>
 
-        <div className="text-center text-xs text-secondary pt-2 border-t border-border space-y-2">
+        <div className="text-center text-xs text-secondary pt-3 border-t border-border space-y-2">
           <p>
             Already have an account?{' '}
             <Link to="/login" className="font-semibold text-accent hover:underline focus-visible:outline-accent rounded">
@@ -238,6 +268,7 @@ export function RegisterPage() {
               Abdalle Hussein
             </a>
           </p>
+        </div>
         </div>
       </div>
     </div>

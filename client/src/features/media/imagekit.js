@@ -1,7 +1,38 @@
+import { supabase } from '../../lib/supabaseClient';
 import { apiClient } from '../../lib/api';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+
+async function getImageKitAuthParams() {
+  const { data: { session } } = await supabase.auth.getSession();
+  const token = session?.access_token;
+
+  if (!token) {
+    throw new Error('Please sign in to upload photos.');
+  }
+
+  // Call Netlify Function directly to avoid /api redirect 404s
+  const fnResponse = await fetch('/.netlify/functions/imagekit-auth', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (fnResponse.ok) {
+    return fnResponse.json();
+  }
+
+  if (fnResponse.status !== 404) {
+    const errData = await fnResponse.json().catch(() => ({}));
+    throw new Error(errData?.error?.message || `Upload auth failed (${fnResponse.status})`);
+  }
+
+  // Fallback for local Express dev server
+  return apiClient('/media/imagekit-auth', { method: 'POST' });
+}
 
 /**
  * uploadToImageKit: Uploads an image file directly to ImageKit using
@@ -20,10 +51,8 @@ export async function uploadToImageKit(file, { folder = '/veyra' } = {}) {
     throw new Error('Image size exceeds 5 MB limit. Please choose a smaller photo.');
   }
 
-  // 1. Obtain signed upload parameters from Veyra Express backend
-  const authParams = await apiClient('/media/imagekit-auth', {
-    method: 'POST',
-  });
+  // 1. Obtain signed upload parameters
+  const authParams = await getImageKitAuthParams();
 
   const { token, expire, signature, publicKey } = authParams;
 
