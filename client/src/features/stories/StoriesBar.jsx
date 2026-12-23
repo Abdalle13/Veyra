@@ -66,7 +66,8 @@ export function StoriesBar() {
 
   return (
     <>
-      <div className="flex gap-3 overflow-x-auto px-1 pb-1 no-scrollbar">
+      <div className="rounded-xl border border-border bg-surface px-3.5 py-3 shadow-sm">
+        <div className="flex gap-3.5 overflow-x-auto pb-0.5 no-scrollbar">
         {/* Own story circle */}
         <StoryCircle
           label="Your Story"
@@ -94,6 +95,7 @@ export function StoriesBar() {
             }}
           />
         ))}
+        </div>
       </div>
 
       {/* Story Viewer */}
