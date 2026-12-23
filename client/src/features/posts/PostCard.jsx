@@ -87,7 +87,7 @@ export function PostCard({ post, onPostDeleted, onPostUpdated, initialShowCommen
   };
 
   return (
-    <article className="rounded-xl border border-border bg-surface shadow-sm overflow-hidden transition-colors">
+    <article className="rounded-xl border border-border bg-surface shadow-sm transition-colors">
       {/* Post Header */}
       <div className="p-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -145,7 +145,13 @@ export function PostCard({ post, onPostDeleted, onPostUpdated, initialShowCommen
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-full mt-1 w-44 rounded-lg border border-border bg-surface p-1 shadow-lg z-20 text-xs animate-in fade-in duration-100">
+            <>
+              <div
+                className="fixed inset-0 z-20"
+                onClick={() => setMenuOpen(false)}
+                aria-hidden="true"
+              />
+              <div className="absolute right-0 top-full mt-1 w-44 rounded-lg border border-border bg-surface p-1 shadow-lg z-30 text-xs animate-in fade-in duration-100">
               <button
                 type="button"
                 onClick={() => {
@@ -197,7 +203,8 @@ export function PostCard({ post, onPostDeleted, onPostUpdated, initialShowCommen
                   <span>Report post</span>
                 </button>
               )}
-            </div>
+              </div>
+            </>
           )}
         </div>
       </div>
