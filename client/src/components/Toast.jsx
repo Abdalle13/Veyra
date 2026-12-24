@@ -28,9 +28,9 @@ export function Toast({ type = 'info', message, onClose, className = '' }) {
       role="status"
       className={`flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-4 py-2.5 shadow-none text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 transition-all duration-200 animate-in fade-in slide-in-from-top-2 ${className}`}
     >
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-start gap-2.5 min-w-0">
         {icons[type] || icons.info}
-        <span className="font-medium tracking-tight truncate">{message}</span>
+        <span className="font-medium tracking-tight leading-relaxed break-words">{message}</span>
       </div>
       {onClose && (
         <button

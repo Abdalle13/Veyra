@@ -5,7 +5,7 @@ import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { Toast } from '../components/Toast';
 import { useAuth } from '../features/auth/AuthContext';
-import { apiClient } from '../lib/api';
+import { supabase } from '../lib/supabaseClient';
 
 export function ForgotPasswordPage() {
   const { resetPasswordForEmail, isConfigured } = useAuth();
@@ -17,16 +17,40 @@ export function ForgotPasswordPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail) {
+      setNoticeType('error');
+      setNoticeMessage('Please enter your email address.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setNoticeType('error');
+      setNoticeMessage('Please enter a valid email address.');
+      return;
+    }
 
     setIsLoading(true);
     setNoticeMessage('');
 
     try {
-      await resetPasswordForEmail(email.trim());
+      if (isConfigured) {
+        const { data: identityData, error: rpcError } = await supabase.rpc('resolve_login_identity', {
+          p_identity: trimmedEmail,
+        });
+
+        if (!rpcError && identityData && !identityData.exists) {
+          setNoticeType('error');
+          setNoticeMessage('No account found with this email address. Please check your email and try again.');
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      await resetPasswordForEmail(trimmedEmail);
       setIsSuccess(true);
       setNoticeType('success');
-      setNoticeMessage('If an account exists with this email, password recovery instructions have been sent to your inbox.');
+      setNoticeMessage(`Password recovery instructions have been sent to ${trimmedEmail}. Please check your inbox.`);
     } catch (err) {
       if (!isConfigured) {
         setNoticeType('error');
