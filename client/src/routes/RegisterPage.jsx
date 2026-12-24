@@ -146,7 +146,7 @@ export function RegisterPage() {
             name="displayName"
             type="text"
             required
-            placeholder="e.g. Abdullahi Mohamed"
+            placeholder="e.g. John Doe"
             value={formData.displayName}
             onChange={handleChange}
           />
@@ -156,7 +156,7 @@ export function RegisterPage() {
             name="username"
             type="text"
             required
-            placeholder="e.g. abdalle_13"
+            placeholder="e.g. johndoe"
             hint="Letters, numbers, or underscores (spaces auto-convert to _)"
             value={formData.username}
             onChange={handleChange}

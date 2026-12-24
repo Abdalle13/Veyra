@@ -224,7 +224,7 @@ export function OnboardingProfilePage() {
               label="Display Name"
               type="text"
               required
-              placeholder="e.g. Abdullahi Mohamed"
+              placeholder="e.g. John Doe"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
             />
