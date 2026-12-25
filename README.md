@@ -1,196 +1,110 @@
-# Veyra
+# Veyra — Content-First Social Media & Stories Platform
 
-> **Share your world.**
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-veyra--sm.netlify.app-1F4D3A?style=for-the-badge)](https://veyra-sm.netlify.app)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Abdalle%20Hussein-1F4D3A?style=for-the-badge)](https://abdalle-portfolio.netlify.app)
 
-Veyra is a content-first social platform designed for sharing photographs, writing thoughts, and discovering creators in a calm, tactile, and dependable environment. Built with an editorial visual identity, Veyra prioritizes authentic personal sharing, chronological discovery, accessible interfaces, and strict user privacy.
+> **Share your world.**  
+> Veyra is a content-first social media platform designed for sharing photography, 24-hour disappearing stories, and real-time conversations in a calm, privacy-first environment. Built by **Abdalle Hussein**.
 
 ---
 
 ## Architecture Overview
 
-Veyra is engineered as a secure, distributed web application separating client presentation, direct database operations governed by PostgreSQL Row Level Security (RLS), and a privileged serverless API for media authorization and administrative enforcement.
+Veyra separates client presentation, PostgreSQL Row Level Security (RLS) data access, and Netlify Serverless Functions for signed media uploads.
 
-* **Frontend:** React 18, Vite, JavaScript, Tailwind CSS, React Router v6, Lucide icons.
-* **Backend API (Privileged Service):** Node.js and Express running serverless functions, handling ImageKit signed upload tokens, verified media deletion, and audited administrative actions.
-* **Database & Authentication:** Supabase PostgreSQL 15+ with strict Row Level Security policies, database-level functions, constraints, and Supabase Auth.
-* **Media Storage & CDN:** ImageKit for signed uploads, automated WebP/AVIF transformation, and global content delivery.
-* **Hosting & Deployment:** Netlify (static client build with SPA redirect routing) and Vercel Functions (Express API).
-
-```
-                      +-----------------------------+
-                      |         Veyra Client        |
-                      |   (React 18 / Vite / SPA)   |
-                      +--------------+--------------+
-                                     |
-             +-----------------------+-----------------------+
-             | (Direct with JWT)                             | (Signed Media & Admin)
-             v                                               v
-+----------------------------+                 +----------------------------+
-|   Supabase PostgreSQL      |                 |   Veyra Express API        |
-|   - Row Level Security     |                 |   (Node.js / Vercel API)   |
-|   - Supabase Auth          |                 +--------------+-------------+
-|   - Realtime Subscriptions |                                |
-|   - RPC Direct Convos      |                                v
-+----------------------------+                 +----------------------------+
-                                               |    ImageKit Storage & CDN  |
-                                               +----------------------------+
-```
-
----
-
-## Complete Feature Matrix
-
-### 1. Authentication and Session Management
-* Email and password registration with strict confirmation matching and minimum length validation.
-* Login with atomic Remember Me preference migration between localStorage and sessionStorage without token race conditions.
-* Password recovery flow with honest error handling for expired or invalid recovery tokens.
-* Protected routes with immediate session restoration and automatic token refresh.
-
-### 2. Profiles and Social Graph
-* Custom public handles (`@username`), display names, biographies, and external website links.
-* High-resolution avatar and cover photo uploads powered by ImageKit.
-* Follow and unfollow relationships with interactive followers and following modal lists.
-* Bidirectional user blocking with database-level isolation preventing blocked parties from querying each other's content.
-
-### 3. Core Social Features
-* **Post Creation:** Multi-image uploads with live file previews, caption formatting (up to 2000 characters), and audience control (Public or Followers only).
-* **Home Feed:** Chronological stream with cursor-based pagination (`created_at` cursor), manual refresh control, and friendly empty states.
-* **Post Card:** Interactive cards featuring responsive multi-photo grids, image lightbox viewer, optimistic likes with count rollback, private bookmarking, shareable deep links, and author action menu (edit post, delete post).
-* **Threaded Discussions:** Comments thread supporting nested replies, timestamp formatting, optimistic comment posting with automatic error rollback, and deletion rights for both comment authors and post owners.
-* **Explore Gallery:** Platform-wide content discovery featuring debounced live search and dual view modes (Stories feed view and Visual photo gallery).
-* **Saved Posts:** Private bookmark archive accessible only to the authenticated owner.
-
-### 4. Real-Time Activity and Notifications
-* Real-time notifications for likes, comments, follows, and direct messages via Supabase channels.
-* Dynamic unread badge counter in the navigation bar.
-* Ability to mark single notifications as read or mark all as read simultaneously.
-
-### 5. Direct Messaging (DMs)
-* Private one-on-one direct messaging threads powered by PostgreSQL functions (`start_or_get_direct_conversation`).
-* Real-time message exchange with auto-scroll and delivery timestamps.
-* Split-pane desktop view and responsive mobile conversation switcher.
-* Member search modal to start conversations with any active user on the platform.
-
-### 6. Trust, Safety, and Moderation
-* Content and member reporting modal accessible from posts and user profiles with categorized violation reasons.
-* Dedicated Admin Moderation Console (`/admin`) reserved for verified administrator accounts.
-* Real-time reports queue with one-click report resolution, dismissal, or direct action.
-* Audited moderation actions: Suspend user account, reactivate user account, hide post, and restore post with mandatory logged justification.
-
-### 7. Account Settings and Accessibility
-* Dedicated settings section (`/settings/profile`) with tabs for profile customization and security credentials.
-* In-app password update tool with strength verification.
-* WCAG compliant color contrast across light (`#F8F8F5`) and dark (`#111713`) themes, keyboard navigation support, and zero em dashes throughout all interface copy.
-
----
-
-## Repository Structure
+- **Frontend:** React 18, Vite, Tailwind CSS, React Router v6, Lucide React
+- **Serverless Media Auth:** Netlify Functions (`client/netlify/functions/imagekit-auth.cjs`) verifying Supabase JWTs via Auth REST API
+- **Database, Auth & Realtime:** Supabase PostgreSQL 15+ with strict Row Level Security, database triggers, RPC functions, and Realtime channels
+- **Media Storage & CDN:** ImageKit with automatic client-side HD image compression (`>400 KB`) for fast uploads
+- **Hosting & Keep-Alive:** Netlify (static SPA + serverless functions) and GitHub Actions scheduled keep-alive workflow
 
 ```text
-veyra/
-├── client/                     # Vite + React frontend application
-│   ├── public/                 # Static assets and SPA _redirects
-│   ├── src/
-│   │   ├── components/         # Accessible UI primitives (Button, Input, Dialog, etc.)
-│   │   ├── features/
-│   │   │   ├── auth/           # Authentication context and storage adapter
-│   │   │   ├── media/          # ImageKit upload and client utilities
-│   │   │   ├── messages/       # Messaging state and real-time hook
-│   │   │   ├── moderation/     # User reporting modal
-│   │   │   ├── notifications/  # Activity notifications hook
-│   │   │   ├── posts/          # PostComposer, PostCard, CommentThread, hooks
-│   │   │   └── profiles/       # Profile management and follow modals
-│   │   ├── lib/                # API client and Supabase browser client
-│   │   ├── routes/             # All application page views
-│   │   ├── styles/             # Tailwind tokens and CSS variables
-│   │   └── test/               # Component and integration test suites
-│   ├── package.json
-│   ├── tailwind.config.js
-│   └── vite.config.js
-├── server/                     # Node.js + Express privileged API
-│   ├── src/
-│   │   ├── config/             # Environment validation and ImageKit configuration
-│   │   ├── middleware/         # Security headers, CORS, rate limits, auth
-│   │   ├── routes/             # Health, media signing, and moderation endpoints
-│   │   ├── tests/              # Unit and integration tests
-│   │   ├── app.js              # Express application factory
-│   │   └── index.js            # Server entrypoint
-│   └── package.json
-├── supabase/                   # Database migrations
-│   └── migrations/
-│       ├── 00001_initial_schema.sql
-│       ├── 00002_rls_and_security.sql
-│       ├── 00003_phase4_social_features.sql
-│       └── 00004_admin_and_moderation.sql
-├── docs/                       # Project architecture and design specifications
-├── .env.example                # Canonical environment variable template
-├── .gitignore
-└── README.md
++-----------------------------------+
+|      Veyra Client (React 18)      |
+|   Vite / Tailwind / Netlify CDN   |
++-----------------+-----------------+
+                  |
+      +-----------+-----------+
+      |                       |
+      v (JWT + RLS)           v (POST /.netlify/functions/imagekit-auth)
++------------------+    +------------------------+
+|    Supabase      |    |   Netlify Functions    |
+|  - Auth & RLS    |    |  - JWT Verification    |
+|  - Realtime DMs  |    |  - ImageKit Signatures |
+|  - Stories & RPC |    +-----------+------------+
++------------------+                |
+                                    v
+                        +------------------------+
+                        |   ImageKit Media CDN   |
+                        +------------------------+
 ```
 
 ---
 
-## Database Migrations
+## Key Features
 
-The database schema is managed through ordered SQL migrations in `supabase/migrations/`:
+### 1. Authentication & Split-Screen Onboarding
+- Username or email login (`resolve_login_identity` RPC) with Remember Me session persistence.
+- Editorial 50/50 split-screen Login and Register pages with custom geometric Veyra branding.
+- Email-existence validation on password reset (`ForgotPasswordPage`) and full-text toast notifications.
 
-1. `00001_initial_schema.sql`: Core tables (`profiles`, `posts`, `post_media`, `likes`, `saved_posts`, `comments`, `follows`, `blocks`, `notifications`, `conversations`, `conversation_participants`, `messages`, `reports`, `moderation_actions`, `admin_users`).
-2. `00002_rls_and_security.sql`: Row Level Security enabled on every table, helper functions (`is_admin`, `is_active_user`, `is_conversation_participant`, `start_or_get_direct_conversation`), and privilege enforcement.
-3. `00003_phase4_social_features.sql`: Recursive-safe comment parent validation, bidirectional block verification, post media RLS, and post author moderation privileges.
-4. `00004_admin_and_moderation.sql`: Admin query access on `admin_users`, report resolution policies, and post/profile moderation update policies.
-5. `00005_notification_triggers.sql`: Automated database triggers for likes, comments, follows, and direct message notifications.
-6. `00006_resolve_login_identity.sql`: Secure RPC function for identifier resolution supporting both email and username logins.
+### 2. Feed, Posts & 24-Hour Stories
+- **24-Hour Stories:** Create and view disappearing stories with progress bars, view counters, tap/keyboard navigation, and `object-contain` support for any image shape.
+- **Home Feed:** Chronological feed with sticky right discovery rail, multi-photo posts, lightbox viewer, likes, bookmarks, and nested comments.
+- **Fast Uploads:** Automatic browser-side image resizing/compression before ImageKit upload.
+- **Explore & Saved Posts:** Live debounced search across users and posts, plus a private saved posts archive.
 
----
+### 3. Real-Time Messaging & Notifications
+- One-on-one direct messaging (`start_or_get_direct_conversation` RPC) with real-time updates and unread counters.
+- Database-triggered notifications for likes, comments, follows, and messages.
 
-## Environment Variables
-
-Copy `.env.example` to `.env` in both client and server directories:
-
-### Client (`client/.env`)
-```bash
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-VITE_API_BASE_URL=http://localhost:5000/api
-VITE_IMAGEKIT_PUBLIC_KEY=your-imagekit-public-key
-VITE_IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your-id
-```
-
-### Server (`server/.env`)
-```bash
-PORT=5000
-NODE_ENV=development
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
-IMAGEKIT_PUBLIC_KEY=your-imagekit-public-key
-IMAGEKIT_PRIVATE_KEY=your-imagekit-private-key
-IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your-id
-ALLOWED_ORIGINS=http://localhost:5173,https://your-app.netlify.app
-```
+### 4. Profiles, Settings & Admin Moderation (`/admin`)
+- Custom `@username`, bio, website, avatar/cover cropper, follow/unfollow, and bidirectional user blocking.
+- In-app **Change Email Address** and **Change Password** in Settings.
+- **Admin Moderation Dashboard (`/admin`):** 4 KPI summary cards, report status filter pills (`All`, `Open`, `Resolved`, `Dismissed`), live search, user/post moderation actions, and full audit trail.
 
 ---
 
-## Local Development
+## Database Migrations & Seed Data
+
+Ordered SQL migrations in `supabase/migrations/`:
+1. `00001_initial_schema.sql` — Core tables (`profiles`, `posts`, `post_media`, `likes`, `saved_posts`, `comments`, `follows`, `blocks`, `notifications`, `conversations`, `messages`, `reports`, `moderation_actions`, `admin_users`)
+2. `00002_rls_and_security.sql` — Row Level Security, helper functions, and RPCs
+3. `00003_phase4_social_features.sql` — Followers-only posts, block enforcement, and media/comment policies
+4. `00004_admin_and_moderation.sql` — Admin moderation RLS policies
+5. `00005_notification_triggers.sql` — Automated notification triggers
+6. `00006_resolve_login_identity.sql` — Email/username login resolver RPC
+7. `00007_stories.sql` — 24-hour Stories and `story_views` tables
+
+Seed scripts in `supabase/`:
+- `seed_10_users_stories.sql` — Conflict-free showcase seed with 10 creators, photo posts, likes, comments, and 10 active 24h stories.
+
+---
+
+## Local Development & Build
 
 ```bash
-# 1. Install client and server packages
+# 1. Clone repository
+git clone https://github.com/Abdalle13/Veyra.git
+cd Veyra
+
+# 2. Install dependencies
 npm --prefix client install
-npm --prefix server install
 
-# 2. Run client development server (http://localhost:5173)
+# 3. Configure client/.env (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_IMAGEKIT_PUBLIC_KEY, VITE_IMAGEKIT_URL_ENDPOINT)
+cp client/.env.example client/.env
+
+# 4. Start development server (http://localhost:5173)
 npm --prefix client run dev
 
-# 3. Run server development process (http://localhost:5000)
-npm --prefix server run dev
+# 5. Production build
+npm run build:client
 ```
 
 ---
 
-## Production Build
+## Author
 
-```bash
-# Build the client bundle
-npm --prefix client run build
-```
-
-The compiled assets will be written to `client/dist/`, ready for hosting on Netlify.
+- **Abdalle Hussein** — Full-Stack Developer
+- Portfolio: [https://abdalle-portfolio.netlify.app](https://abdalle-portfolio.netlify.app)
+- GitHub: [@Abdalle13](https://github.com/Abdalle13)
